@@ -1,4 +1,4 @@
-import { BadGatewayException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { HttpType } from 'src/node-red/enums/http.enum';
 import {
   GlobalNode,
@@ -8,11 +8,19 @@ import {
 import { AbstractNode } from '../Node.abstract';
 
 @Injectable()
-export class HttpNode extends AbstractNode {
+export class HttpNodeService extends AbstractNode {
   node: HttpInNode | HttpResponseNode;
 
   buildFlow(): GlobalNode[] {
-    throw new BadGatewayException('not yet implemented');
+    throw new Error('Method not implemented.');
+  }
+
+  saveFlow(): void {
+    throw new Error('Method not implemented.');
+  }
+
+  initFlow(): void {
+    throw new Error('Method not implemented.');
   }
 
   buildIn(name: string, url: string, method: string): void {

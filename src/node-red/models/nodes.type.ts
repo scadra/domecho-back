@@ -1,10 +1,10 @@
 export type BaseNode = {
-  id: string;
+  id?: string;
   type: string;
   //FlowId
   z: string;
-  x: string;
-  y: string;
+  x: number;
+  y: number;
   name: string;
   configName?: string;
   wires: Array<Array<string>>;

@@ -5,8 +5,9 @@ import { AppService } from './app.service';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  @Get('/setup')
+  async setup(): Promise<void> {
+    const initialized = await this.appService.setupExist();
+    if (!initialized) await this.appService.setup();
   }
 }

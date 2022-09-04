@@ -15,7 +15,5 @@ export class NewFlux {
     this.label = flux.label;
     this.disabled = flux.disabled;
     this.info = flux.info;
-    this.nodes = Object.assign([], flux.nodes) as GlobalNode[];
-    this.configs = Object.assign([], flux.configs) as ConfigFlux[];
   }
 }

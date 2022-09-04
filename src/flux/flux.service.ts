@@ -10,10 +10,30 @@ export class FluxService {
 
   async saveFlux(data: Flow[]): Promise<Flux[]> {
     return Promise.all(
-      this.getFlowsTargeted(data).map(async (flux) =>
-        this.dataService.flux.create(this.mapFlowToFlux(flux)),
-      ),
+      this.getFlowsTargeted(data).map(async (flux) => {
+        return this.dataService.flux.create(this.mapFlowToFlux(flux));
+      }),
     );
+  }
+
+  async updateFlux(data: Flow[]): Promise<Flux[]> {
+    return Promise.all(
+      this.getFlowsTargeted(data).map(async (flux) => {
+        const updatedFlux = this.mapFlowToFlux(flux);
+        return this.dataService.flux.findOneAndUpdate(
+          { fluxId: updatedFlux.fluxId },
+          updatedFlux,
+        );
+      }),
+    );
+  }
+
+  async getFlux(): Promise<Flux[]> {
+    return this.dataService.flux.find();
+  }
+
+  async getFluxById(id: string): Promise<Flux> {
+    return this.dataService.flux.findOne({ fluxId: id });
   }
 
   getFlowsTargeted(data: Flow[]): Flow[] {
@@ -31,8 +51,6 @@ export class FluxService {
       label: flow.label,
       disabled: flow.disabled,
       info: flow.info,
-      nodes: flow.nodes,
-      configs: flow.configs,
     };
   }
 }

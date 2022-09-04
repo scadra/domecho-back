@@ -1,12 +1,15 @@
+import { Provider } from '@nestjs/common';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import mongoose, { Document } from 'mongoose';
-import { Config } from './config.schema';
-import { Node } from './node.schema';
+import mongoose from 'mongoose';
+import { Document } from 'mongoose';
 
 export type FluxDocument = Flux & Document;
 
 @Schema()
 export class Flux {
+  @Prop()
+  _id?: mongoose.Schema.Types.ObjectId;
+
   @Prop()
   fluxId: string;
 
@@ -18,12 +21,6 @@ export class Flux {
 
   @Prop()
   info: string;
-
-  @Prop({ type: [mongoose.Schema.Types.ObjectId], ref: 'Node' })
-  nodes: Node[];
-
-  @Prop({ type: [mongoose.Schema.Types.ObjectId], ref: 'Config' })
-  configs: Config[];
 }
 
 export const FluxSchema = SchemaFactory.createForClass(Flux);

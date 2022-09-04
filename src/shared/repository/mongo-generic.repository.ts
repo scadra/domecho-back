@@ -24,4 +24,8 @@ export class MongoGenericRepository<T>
   ): Promise<T> {
     return await this.model.findOneAndUpdate(userFilterQuery, device);
   }
+
+  async delete(param: FilterQuery<T>): Promise<T> {
+    return await this.model.remove(param);
+  }
 }

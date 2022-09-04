@@ -1,4 +1,6 @@
 export type Credentials = {
-  password: string;
-  username: string;
+  credentials?: {
+    password: string;
+    username: string;
+  };
 };

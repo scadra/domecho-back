@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import mongoose from 'mongoose';
 import { Device } from 'src/devices/schemas/device.schema';
 import { IDataServices } from 'src/shared/service/data-service/data.service';
-import { Room } from './schema/room.schema';
+import { RoomDto } from './models/room.model';
+import { Room } from './schemas/room.schema';
 
 @Injectable()
 export class RoomsService {
@@ -13,14 +13,16 @@ export class RoomsService {
       ? roomsProvided
       : await this.dataService.rooms.find();
 
-    const room = rooms.find((item) =>
+    return rooms.find((item) =>
       item.devices.some((device) => device.deviceId === deviceId),
     );
-
-    return room;
   }
 
-  async updateDeviceInRoom(devicedb: Device, room: Room, rooms: Room[]) {
+  async updateDeviceInRoom(
+    devicedb: Device,
+    room: Room,
+    rooms: Room[],
+  ): Promise<void> {
     const previousRoom = await this.getRoomByDevice(devicedb.deviceId, rooms);
     let devices = room.devices;
     devices.push(devicedb);
@@ -33,9 +35,9 @@ export class RoomsService {
       },
     );
     if (previousRoom) {
-      devices = (previousRoom.devices as Device[]).filter(
+      devices = previousRoom.devices.filter(
         (device: Device) => device.deviceId !== devicedb.deviceId,
-      ) as Device[];
+      );
       await this.dataService.rooms.findOneAndUpdate(
         {
           roomId: previousRoom.roomId,
@@ -45,5 +47,33 @@ export class RoomsService {
         },
       );
     }
+  }
+
+  async updateRoomByDto(
+    roomId: string,
+    roomUpdates: Partial<RoomDto>,
+  ): Promise<Room> {
+    return this.dataService.rooms.findOneAndUpdate({ roomId }, roomUpdates);
+  }
+
+  async updateRoom(roomId: string, roomUpdates: Partial<Room>): Promise<Room> {
+    return this.dataService.rooms.findOneAndUpdate({ roomId }, roomUpdates);
+  }
+
+  async saveRoom(roomDto: Partial<RoomDto>): Promise<Room> {
+    return this.dataService.rooms.create(roomDto);
+  }
+
+  async saveOrUpdateRoom(item: RoomDto): Promise<Room> {
+    const roomsDb = await this.dataService.rooms.find({});
+    let roomdb = roomsDb.find(
+      (db) => db.name.toUpperCase() === item.name.toUpperCase(),
+    );
+    if (!roomdb) {
+      roomdb = await this.saveRoom(item);
+    } else if (roomdb.name !== item.name) {
+      roomdb = await this.updateRoomByDto(item.roomId, item);
+    }
+    return roomdb;
   }
 }

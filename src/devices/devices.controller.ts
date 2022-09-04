@@ -1,36 +1,54 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
-import { NewFlux } from 'src/flux/models/New-Flux.type';
-import { FlowEnum } from 'src/node-red/enums/flow.enum';
-import { NoderedService } from 'src/node-red/node-red.service';
+import { Body, Controller, Get, Post, Put } from '@nestjs/common';
+import { DevicesMapperService } from './devices-mapper.service';
 import { DevicesService } from './devices.service';
 import { DeviceVM } from './models/device-vm.model';
-import { NewProvider } from './models/new-provider.interface';
-import Tado = require('./tado.device.js');
+import { StateDevice } from './models/device.model';
+import { DeviceLinkEnum, LinkVM } from './models/link.model';
 
 @Controller('devices')
 export class DevicesController {
-  constructor(
-    private readonly devicesService: DevicesService,
-    private noderedService: NoderedService,
-  ) {}
+  constructor(private readonly devicesService: DevicesService) {}
 
   @Get()
   async getDevices(): Promise<DeviceVM[]> {
     return this.devicesService.getDevices();
   }
 
-  @Post('/add-provider')
-  async addProvider(@Body() body: NewProvider): Promise<DeviceVM[]> {
-    const token = await this.noderedService.getToken();
-    const flows = await this.noderedService.getFlowsAndSave(token);
-    const restFlow = flows.find(
-      (flow) => flow.label.toUpperCase() === FlowEnum.Test.toUpperCase(),
+  @Get('/state')
+  async getDevicesState(): Promise<void> {
+    await this.devicesService.getDevicesState();
+  }
+
+  @Post('/state')
+  async postDeviceState(@Body() newState: StateDevice): Promise<void> {
+    await this.devicesService.postDeviceState(newState);
+  }
+
+  @Get('/links')
+  async getLinks(): Promise<LinkVM[]> {
+    return this.devicesService.getLinks();
+  }
+
+  @Post('/links')
+  async updateLinksDevice(@Body() device: DeviceVM): Promise<void> {
+    const dbDevice = await this.devicesService.getDeviceByName(device.deviceId);
+
+    const linkToDelete = device.links.filter(
+      (link) => link.type === DeviceLinkEnum.DELETED,
     );
-    await this.noderedService.saveConfigToFlux(
-      token,
-      new NewFlux(restFlow),
-      body,
+    const links = [];
+    await Promise.all(
+      device.links.map(async (link) => {
+        if (link.type !== DeviceLinkEnum.DELETED)
+          links.push(await this.devicesService.addOrUpdateLink(link));
+      }),
     );
-    return [];
+    await Promise.all(
+      linkToDelete.map(async (link) => {
+        await this.devicesService.deleteLink(link);
+      }),
+    );
+    dbDevice.links = links;
+    await this.devicesService.saveDevice(dbDevice);
   }
 }

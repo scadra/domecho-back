@@ -5,13 +5,15 @@ export abstract class AbstractNode {
     wires: [],
   } as GlobalNode;
 
+  abstract initFlow(): void;
   abstract buildFlow(): void;
+  abstract saveFlow(): void;
 
   setWires(wires: Array<Array<string>>): void {
     this.node.wires = wires;
   }
 
-  setPositions(x: string, y: string): void {
+  setPositions(x: number, y: number): void {
     this.node.x = x;
     this.node.y = y;
   }

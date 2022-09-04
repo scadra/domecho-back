@@ -1,4 +1,4 @@
-import { Config } from 'src/flux/schemas/config.schema';
+import { Config } from './config.interface';
 import { GlobalNode } from './nodes.type';
 
 export interface Flow {

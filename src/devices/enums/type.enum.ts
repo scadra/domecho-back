@@ -4,4 +4,5 @@ export enum Type {
   SWITCH = 'switch',
   ROUTER = 'router',
   DETECTOR = 'detector',
+  VALVE = 'valve',
 }
